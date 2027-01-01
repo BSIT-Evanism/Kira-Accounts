@@ -251,7 +251,9 @@ export function createAuth(env: AuthConfig, database: Database) {
         secure: env.BETTER_AUTH_URL.startsWith("https://"),
       },
       ipAddress: {
-        ipAddressHeaders: ["x-forwarded-for", "x-real-ip"],
+        // Behind Cloudflare's tunnel the other two name our own proxies, which
+        // would put every visitor in one rate-limit bucket.
+        ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for", "x-real-ip"],
       },
     },
     baseURL: env.BETTER_AUTH_URL,

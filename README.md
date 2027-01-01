@@ -66,7 +66,7 @@ All runtime configuration is validated by Varlock via [apps/server/.env.schema](
 [Dockerfile](Dockerfile) builds a single non-root (`node`) container run by [scripts/start.sh](scripts/start.sh):
 
 - Next.js (`apps/web`) listens publicly on `0.0.0.0:${PORT:-3000}` and proxies `/healthz`, `/.well-known/*`, and `/api/*` to the internal Elysia server.
-- Elysia (`apps/server`) listens only on `127.0.0.1:3002` and trusts `x-forwarded-for` / `x-real-ip` for rate limiting.
+- Elysia (`apps/server`) listens only on `127.0.0.1:3002` and reads the visitor IP for rate limiting from `cf-connecting-ip` (set by Cloudflare), then `x-forwarded-for` / `x-real-ip`.
 - If either process exits, `scripts/start.sh` terminates the other and exits non-zero so the host restarts the container.
 - Docker `HEALTHCHECK` probes `http://127.0.0.1:${PORT:-3000}/healthz`, which verifies Postgres connectivity through the web proxy.
 - Deployable locally via [docker-compose.yml](docker-compose.yml) or on CapRover via [captain-definition](captain-definition).
@@ -76,7 +76,7 @@ All runtime configuration is validated by Varlock via [apps/server/.env.schema](
 1. **Match shared secrets**: Copy the exact `DATABASE_URL` and `BETTER_AUTH_SECRET` from `portfolio.kira.pics` into the `accounts.kira.pics` runtime environment. Do not generate a new `BETTER_AUTH_SECRET`.
 2. **Register Google redirect URI**: In Google Cloud Console, add `https://accounts.kira.pics/api/auth/callback/google` to the OAuth client's authorized redirect URIs.
 3. **Configure DNS & TLS**: Point `accounts.kira.pics` to your host (e.g., CapRover) and enable HTTPS.
-4. **Deploy the container**: Deploy using `captain-definition` / `Dockerfile` with all runtime environment variables set (never as build args).
+4. **Deploy the container**: Pushing to `main` builds the image in GitHub Actions and deploys it to the CapRover app `accounts`. Runtime variables live in CapRover (never in build args).
 5. **Verify live endpoints**:
    - `curl -fsS https://accounts.kira.pics/healthz` returns `{"ok":true}` (HTTP 200).
    - `curl -fsS https://accounts.kira.pics/.well-known/openid-configuration` advertises `"issuer":"https://accounts.kira.pics/api/auth"`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`, and `userinfo_endpoint`.
