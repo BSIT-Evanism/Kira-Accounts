@@ -1,4 +1,4 @@
-name: Build and Deploy to CapRover
+name: Build image
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   packages: write
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -49,11 +49,6 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # This repo never migrates the database; Kira-v2 owns the schema.
-      - name: Deploy prebuilt image to CapRover
-        uses: caprover/deploy-from-github@v1.1.2
-        with:
-          server: https://captain.kira.pics
-          app: accounts
-          token: ${{ secrets.CAPROVER_APP_TOKEN }}
-          image: ${{ steps.image.outputs.name }}:${{ github.sha }}
+      - name: Write deploy instructions to job summary
+        run: |
+          echo "Image pushed: \`${{ steps.image.outputs.name }}:${{ github.sha }}\`. Deploy it with \`scripts/caprover-ssh-deploy.sh ${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"

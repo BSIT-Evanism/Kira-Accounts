@@ -76,7 +76,7 @@ All runtime configuration is validated by Varlock via [apps/server/.env.schema](
 1. **Match shared secrets**: Copy the exact `DATABASE_URL` and `BETTER_AUTH_SECRET` from `portfolio.kira.pics` into the `accounts.kira.pics` runtime environment. Do not generate a new `BETTER_AUTH_SECRET`.
 2. **Register Google redirect URI**: In Google Cloud Console, add `https://accounts.kira.pics/api/auth/callback/google` to the OAuth client's authorized redirect URIs.
 3. **Configure DNS & TLS**: Point `accounts.kira.pics` to your host (e.g., CapRover) and enable HTTPS.
-4. **Deploy the container**: Pushing to `main` builds the image in GitHub Actions and deploys it to the CapRover app `accounts`. Runtime variables live in CapRover (never in build args).
+4. **Deploy the container**: Pushing to `main` builds the image in GitHub Actions. Deploy it with `scripts/caprover-ssh-deploy.sh`; see [docs/DEPLOY.md](docs/DEPLOY.md). Runtime variables live in CapRover (never in build args).
 5. **Verify live endpoints**:
    - `curl -fsS https://accounts.kira.pics/healthz` returns `{"ok":true}` (HTTP 200).
    - `curl -fsS https://accounts.kira.pics/.well-known/openid-configuration` advertises `"issuer":"https://accounts.kira.pics/api/auth"`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`, and `userinfo_endpoint`.

@@ -29,6 +29,6 @@
 
 ### Not done / owner actions
 
-- **Docker image**: built by GitHub Actions and running on CapRover as `accounts`.
+- **Docker image**: built by GitHub Actions, deployed with `scripts/caprover-ssh-deploy.sh` and running as `accounts`.
 - **Google sign-in and real emails**: not exercised; they need the production credentials.
 - **Production launch**: follow the ordered checklist in `README.md` (match `DATABASE_URL` and `BETTER_AUTH_SECRET` to `portfolio.kira.pics`, add `https://accounts.kira.pics/api/auth/callback/google` in Google Cloud Console, configure DNS/TLS, deploy, verify `/healthz` + `/.well-known/openid-configuration` + `/login`, only then switch consuming apps).
