@@ -181,6 +181,12 @@ docker pull -q "$IMAGE" >/dev/null
 
 PREV_IMAGE="$(docker service inspect "$SERVICE" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')"
 
+# Swarm reports no update when the image is live already, so there is nothing to roll back either.
+CHANGED=1
+if [[ "${PREV_IMAGE%%@*}" == "$IMAGE" ]]; then
+  CHANGED=0
+fi
+
 # Step c: run migrations in a one-off container of the NEW image before switching.
 if [[ "$SKIP_MIGRATE" == "1" ]]; then
   echo "[3/6] Skipping migrations (SKIP_MIGRATE=1)."
@@ -220,6 +226,10 @@ print_diagnostics_and_rollback() {
   docker service ps "$SERVICE" --no-trunc --format '{{.ID}} | {{.Name}} | {{.Image}} | {{.CurrentState}} | {{.Error}}' | head -n 10 >&2 || true
   echo "--- Last 30 log lines (${SERVICE}) ---" >&2
   docker service logs --tail 30 "$SERVICE" 2>&1 | tail -n 30 >&2 || true
+  if [[ "$CHANGED" == "0" ]]; then
+    echo "This version was live already, so nothing was rolled back." >&2
+    exit 1
+  fi
   # Swarm may have rolled back by itself already; a second rollback would undo that.
   local now
   now="$(docker service inspect "$SERVICE" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')"
@@ -233,16 +243,20 @@ print_diagnostics_and_rollback() {
 }
 
 # Step d: update the Swarm service.
-echo "[4/6] Updating Swarm service ${SERVICE} -> ${IMAGE}..."
 update_rc=0
-docker service update \
-  --with-registry-auth \
-  --image "$IMAGE" \
-  --update-order start-first \
-  --update-failure-action rollback \
-  --update-monitor 30s \
-  --detach=false \
-  "$SERVICE" >/dev/null || update_rc=$?
+if [[ "$CHANGED" == "0" ]]; then
+  echo "[4/6] ${SERVICE} runs this version already; nothing to update."
+else
+  echo "[4/6] Updating Swarm service ${SERVICE} -> ${IMAGE}..."
+  docker service update \
+    --with-registry-auth \
+    --image "$IMAGE" \
+    --update-order start-first \
+    --update-failure-action rollback \
+    --update-monitor 30s \
+    --detach=false \
+    "$SERVICE" >/dev/null || update_rc=$?
+fi
 
 if [[ "$update_rc" -ne 0 ]]; then
   print_diagnostics_and_rollback "docker service update failed (exit ${update_rc})."
@@ -258,6 +272,11 @@ while [[ "$(date +%s)" -lt "$deadline" ]]; do
   spec_image="$(docker service inspect "$SERVICE" --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}')"
   spec_image_base="${spec_image%%@*}"
   update_state="$(docker service inspect "$SERVICE" --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')"
+
+  # Without an update, the state left by an earlier one means nothing.
+  if [[ "$CHANGED" == "0" ]]; then
+    update_state="completed"
+  fi
 
   case "$update_state" in
     rollback_*)
@@ -320,5 +339,9 @@ if [[ "$health_ok" -lt 3 ]]; then
 fi
 
 # Step f: print previous image and exact rollback command.
-echo "[6/6] Verified ${SERVICE} on ${IMAGE}. Previous image: ${PREV_IMAGE} | Rollback: ssh ${SSH_HOST} docker service rollback ${SERVICE}"
+if [[ "$CHANGED" == "0" ]]; then
+  echo "[6/6] Verified ${SERVICE} on ${IMAGE}. It was live before, so nothing changed."
+else
+  echo "[6/6] Verified ${SERVICE} on ${IMAGE}. Previous image: ${PREV_IMAGE} | Rollback: ssh ${SSH_HOST} docker service rollback ${SERVICE}"
+fi
 REMOTE_EOF
