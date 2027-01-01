@@ -9,6 +9,7 @@ import z from "zod";
 
 import { ErrorBanner, FieldError } from "@/components/error-banner";
 import { authClient } from "@/lib/auth-client";
+import { followRedirect } from "@/lib/follow-redirect";
 import { hasSignedOAuthQuery } from "@/lib/oauth-query";
 import { resolveSafeNextPath } from "@/lib/safe-redirect";
 
@@ -77,7 +78,7 @@ export function SignInForm({
             } | null;
             if (payload?.redirect && typeof payload.url === "string") {
               toast.success("Sign in successful");
-              window.location.assign(payload.url);
+              // The auth client is already following this redirect.
               return;
             }
             if (hasSignedOAuthQuery(window.location.search)) {
@@ -85,10 +86,7 @@ export function SignInForm({
               const continued = await authClient.oauth2.continue({
                 selected: true,
               });
-              const nextUrl = (continued.data as { url?: string } | null)?.url;
-              if (nextUrl) {
-                window.location.assign(nextUrl);
-              }
+              followRedirect(continued.data);
               return;
             }
             const nextParam =

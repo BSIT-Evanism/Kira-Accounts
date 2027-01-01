@@ -11,6 +11,7 @@ import {
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { followRedirect } from "@/lib/follow-redirect";
 import {
   buildSwitchAccountLoginPath,
   formatRedirectTarget,
@@ -51,11 +52,9 @@ function useConsent(returnTo: string) {
     setPending(accept ? "allow" : "deny");
     try {
       const { data, error } = await authClient.oauth2.consent({ accept });
-      const url = (data as { url?: string } | null)?.url;
-      if (error || !url) {
+      if (error || !followRedirect(data)) {
         throw new Error(error?.message || failed);
       }
-      window.location.assign(url);
     } catch (caught) {
       toast.error(caught instanceof Error ? caught.message : failed);
       setPending(null);

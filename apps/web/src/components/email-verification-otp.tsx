@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { followRedirect } from "@/lib/follow-redirect";
 import { hasSignedOAuthQuery } from "@/lib/oauth-query";
 import { resolveSafeNextPath } from "@/lib/safe-redirect";
 
@@ -80,16 +81,13 @@ export function EmailVerificationOtp({
         const payload = data as { redirect?: boolean; url?: string } | null;
         if (payload?.redirect && typeof payload.url === "string") {
           toast.success("Email verified! Continuing sign-in…");
-          window.location.assign(payload.url);
+          // The auth client is already following this redirect.
           return;
         }
         if (hasSignedOAuthQuery(window.location.search)) {
           toast.success("Email verified! Continuing sign-in…");
           const continued = await authClient.oauth2.continue({ created: true });
-          const nextUrl = (continued.data as { url?: string } | null)?.url;
-          if (nextUrl) {
-            window.location.assign(nextUrl);
-          }
+          followRedirect(continued.data);
           return;
         }
         const destination = resolveSafeNextPath(nextPath ?? null, "/");
