@@ -1,0 +1,25 @@
+{
+  "name": "@accounts-kira/auth",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@accounts-kira/db": "workspace:*",
+    "@accounts-kira/email": "workspace:*",
+    "@better-auth/core": "1.7.29",
+    "@better-auth/drizzle-adapter": "1.7.29",
+    "@better-auth/oauth-provider": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@accounts-kira/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

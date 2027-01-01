@@ -1,0 +1,35 @@
+# Single-container deployment for accounts.kira.pics.
+# CapRover deploys the same image via captain-definition -> Dockerfile.
+# Never runs migrations; the shared Postgres schema is owned by Kira-v2.
+services:
+  accounts-kira:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:${PORT:-3000}"
+    environment:
+      NODE_ENV: production
+      PORT: "${PORT:-3000}"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-https://accounts.kira.pics}"
+      PROFILE_ORIGIN: "${PROFILE_ORIGIN:-https://portfolio.kira.pics}"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET}"
+      DATABASE_URL: "${DATABASE_URL}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-Kira <noreply@updates.kira.pics>}"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + (process.env.PORT || '3000') + '/healthz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

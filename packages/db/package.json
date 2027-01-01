@@ -1,0 +1,22 @@
+{
+  "name": "@accounts-kira/db",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:",
+    "pg": "^8.23.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@accounts-kira/config": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "typescript": "catalog:",
+    "varlock": "catalog:"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "server",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "env:generate": "varlock codegen",
+    "start": "node dist/index.mjs",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@accounts-kira/auth": "workspace:*",
+    "@accounts-kira/db": "workspace:*",
+    "@better-auth/oauth-provider": "catalog:",
+    "@elysiajs/cors": "^1.4.3",
+    "@elysiajs/node": "^1.4.5",
+    "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
+    "elysia": "^1.4.32",
+    "evlog": "catalog:",
+    "varlock": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@accounts-kira/config": "workspace:*",
+    "@types/node": "catalog:",
+    "jose": "^6.0.11",
+    "tsdown": "^0.23.7",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

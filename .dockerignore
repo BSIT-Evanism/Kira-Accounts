@@ -1,0 +1,34 @@
+# VCS and local tooling
+.git
+.gitignore
+.agents
+.claude
+.codex
+.vscode
+.idea
+
+# Dependencies and build caches
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/build
+**/.cache
+**/coverage
+**/.evlog
+**/logs
+**/src/env.ts
+*.tsbuildinfo
+
+# Never ship local env files or secrets
+**/.env
+**/.env.*
+!**/.env.schema
+.env.local
+
+# Tests and docs
+**/test
+**/*.test.ts
+docs
+*.log
+.DS_Store

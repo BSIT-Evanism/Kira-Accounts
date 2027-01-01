@@ -1,0 +1,11 @@
+{
+  "extends": "@accounts-kira/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "jsx": "react-jsx"
+  },
+  "exclude": ["test", "dist", "node_modules"]
+}
